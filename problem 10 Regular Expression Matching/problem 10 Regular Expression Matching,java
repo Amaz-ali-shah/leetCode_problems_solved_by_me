@@ -1,0 +1,31 @@
+class Solution {
+    private Boolean[][] memo;
+
+    public boolean isMatch(String s, String p) {
+        memo = new Boolean[s.length() + 1][p.length() + 1];
+        return dp(s, p, 0, 0);
+    }
+
+    private boolean dp(String s, String p, int i, int j) {
+        if (memo[i][j] != null) return memo[i][j];
+
+        boolean res;
+        if (j == p.length()) {
+            res = (i == s.length());
+        } else {
+            boolean firstMatch = i < s.length() &&
+                    (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');
+
+            if (j + 1 < p.length() && p.charAt(j + 1) == '*') {
+                // '*' → use zero times, OR use once and stay on same pattern index
+                res = dp(s, p, i, j + 2) ||
+                     (firstMatch && dp(s, p, i + 1, j));
+            } else {
+                res = firstMatch && dp(s, p, i + 1, j + 1);
+            }
+        }
+
+        memo[i][j] = res;
+        return res;
+    }
+}
